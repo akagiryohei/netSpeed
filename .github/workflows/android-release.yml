@@ -36,14 +36,20 @@ jobs:
           keyPassword=${{ secrets.NETSPEED_KEY_PASSWORD }}
           EOF
 
-      - name: Build signed release AAB
-        run: ./gradlew :composeApp:bundleRelease --stacktrace
+      - name: Build signed release AAB + APK
+        run: ./gradlew :composeApp:bundleRelease :composeApp:assembleRelease --stacktrace
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
           name: netspeed-release-aab
           path: composeApp/build/outputs/bundle/release/*.aab
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: netspeed-release-apk
+          path: composeApp/build/outputs/apk/release/*.apk
 
       - name: Clean up signing material
         if: always()
