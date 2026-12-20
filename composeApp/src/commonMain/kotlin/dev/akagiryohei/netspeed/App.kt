@@ -43,11 +43,14 @@ import androidx.compose.ui.unit.sp
 import dev.akagiryohei.netspeed.core.AppGraph
 import dev.akagiryohei.netspeed.core.MonitoringStatus
 import dev.akagiryohei.netspeed.core.NetworkType
+import dev.akagiryohei.netspeed.core.SignalQuality
+import dev.akagiryohei.netspeed.core.SlowdownCause
 import dev.akagiryohei.netspeed.core.SpeedMonitorController
 import dev.akagiryohei.netspeed.core.SpeedRating
 import dev.akagiryohei.netspeed.core.SpeedThresholds
 import dev.akagiryohei.netspeed.core.SpeedUiState
 import dev.akagiryohei.netspeed.core.Strings
+import dev.akagiryohei.netspeed.core.signalQualityFor
 
 private val ColorExcellent = Color(0xFF2E7D32) // green - fast & responsive
 private val ColorGood = Color(0xFFF9A825) // amber - usable but not great
@@ -147,6 +150,8 @@ private fun NetworkBadge(state: SpeedUiState) {
         NetworkType.ETHERNET -> Strings.of("有線LAN", "Ethernet")
         NetworkType.UNKNOWN -> Strings.of("接続確認中", "Detecting…")
     }
+    val signalQuality = signalQualityFor(state.networkType, state.signalStrengthDbm)
+
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             modifier = Modifier
@@ -154,6 +159,14 @@ private fun NetworkBadge(state: SpeedUiState) {
                 .padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
             Text(label, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        }
+        if (signalQuality != SignalQuality.UNKNOWN) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = signalLabel(signalQuality) + (state.signalStrengthDbm?.let { " ($it dBm)" } ?: ""),
+                fontSize = 11.sp,
+                color = colorForSignal(signalQuality),
+            )
         }
         if (state.dataSaverActive) {
             Spacer(Modifier.height(4.dp))
@@ -210,6 +223,14 @@ private fun SpeedGauge(state: SpeedUiState) {
             fontWeight = FontWeight.SemiBold,
             color = ratingColor,
         )
+        state.slowdownCause?.let { cause ->
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = slowdownCauseLabel(cause),
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -337,6 +358,28 @@ private fun colorForUpload(uploadMbps: Double?): Color = when {
     uploadMbps >= UPLOAD_GOOD_MBPS -> ColorExcellent
     uploadMbps >= UPLOAD_FAIR_MBPS -> ColorGood
     else -> ColorPoor
+}
+
+private fun signalLabel(quality: SignalQuality): String = when (quality) {
+    SignalQuality.STRONG -> Strings.of("電波: 強い", "Signal: strong")
+    SignalQuality.MODERATE -> Strings.of("電波: 普通", "Signal: moderate")
+    SignalQuality.WEAK -> Strings.of("電波: 弱い", "Signal: weak")
+    SignalQuality.UNKNOWN -> ""
+}
+
+private fun colorForSignal(quality: SignalQuality): Color = when (quality) {
+    SignalQuality.STRONG -> ColorExcellent
+    SignalQuality.MODERATE -> ColorGood
+    SignalQuality.WEAK -> ColorPoor
+    SignalQuality.UNKNOWN -> ColorUnknown
+}
+
+private fun slowdownCauseLabel(cause: SlowdownCause): String = when (cause) {
+    SlowdownCause.WEAK_SIGNAL -> Strings.of("原因の推測: 電波が弱い可能性があります", "Likely cause: weak signal")
+    SlowdownCause.VPN_OVERHEAD -> Strings.of("原因の推測: VPNサーバーが遠い/混雑している可能性があります", "Likely cause: VPN server distance/load")
+    SlowdownCause.LATENCY_BOUND -> Strings.of("原因の推測: サーバーまでの距離や経路の遅延の可能性があります", "Likely cause: route/distance latency")
+    SlowdownCause.THROUGHPUT_CAPPED -> Strings.of("原因の推測: 回線の帯域制限・混雑の可能性があります", "Likely cause: bandwidth cap or congestion")
+    SlowdownCause.UNSTABLE_CONNECTION -> Strings.of("原因の推測: 接続が不安定な可能性があります", "Likely cause: unstable connection")
 }
 
 private fun ratingLabel(rating: SpeedRating): String = when (rating) {

@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-最終更新日 / Last updated: 2026-09-01
+最終更新日 / Last updated: 2026-12-20
 
 ## 日本語
 
@@ -8,7 +8,9 @@ NetSpeed（以下「本アプリ」）は、akagiryohei（以下「開発者」�
 
 ### 収集する情報
 
-本アプリは、氏名・メールアドレス・位置情報などの**個人を特定できる情報を一切収集しません**。アカウント登録やログインも不要です。
+本アプリは、氏名・メールアドレスなどの**個人を特定できる情報を一切収集しません**。アカウント登録やログインも不要です。
+
+Androidの位置情報の許可（ACCESS_FINE_LOCATION）は、GPSなどで**実際の現在地を取得・記録・送信するためのものではありません**。これはAndroidのOS仕様上、Wi-Fiの電波強度（RSSI）を正確に取得するために必要な権限として要求されているだけです。本アプリは位置情報（緯度・経度など）を一切取得・保存・送信しません。この権限を許可しない場合でも、電波強度の表示機能が使えなくなるだけで、他の機能には影響ありません。
 
 ### 通信について
 
@@ -23,6 +25,7 @@ NetSpeed（以下「本アプリ」）は、akagiryohei（以下「開発者」�
 - **INTERNET / ACCESS_NETWORK_STATE**: 速度計測および接続種別（Wi-Fi・モバイル回線・VPN）の判定に使用します。
 - **POST_NOTIFICATIONS**: 常時計測(ON)中にバックグラウンドでも計測を継続するための通知表示に使用します。
 - **FOREGROUND_SERVICE / FOREGROUND_SERVICE_DATA_SYNC**: 上記の通知と連動し、計測ループをバックグラウンドで維持するために使用します。
+- **ACCESS_FINE_LOCATION**: 現在地の取得には使用しません。接続中のWi-FiアクセスポイントのRSSI（電波強度）を読み取るためだけにAndroidが要求する権限で、位置情報（緯度・経度など）自体は取得・保存・送信しません。
 
 ### 第三者への提供
 
@@ -41,7 +44,9 @@ NetSpeed ("the App") is a network speed measurement app provided by akagiryohei 
 
 ### Information We Collect
 
-The App does **not** collect any personally identifiable information (name, email address, location, etc.). No account or sign-in is required.
+The App does **not** collect any personally identifiable information (name, email address, etc.). No account or sign-in is required.
+
+Android's location permission (ACCESS_FINE_LOCATION) is **not used to determine, record, or transmit your actual location**. Android requires this permission as a side effect of its OS design in order to read accurate Wi-Fi signal strength (RSSI). The App never accesses, stores, or transmits your geographic location (latitude/longitude, etc.). If you decline this permission, only the signal-strength display stops working — every other feature keeps working normally.
 
 ### Network Communication
 
@@ -56,6 +61,7 @@ These requests contain only the data needed for the measurement itself (dummy by
 - **INTERNET / ACCESS_NETWORK_STATE**: used to run speed tests and detect the current connection type (Wi-Fi, cellular, VPN).
 - **POST_NOTIFICATIONS**: used to show a notification so monitoring can continue in the background while turned ON.
 - **FOREGROUND_SERVICE / FOREGROUND_SERVICE_DATA_SYNC**: used together with that notification to keep the measurement loop running in the background.
+- **ACCESS_FINE_LOCATION**: not used to determine your location. Android requires this permission to read the RSSI (signal strength) of the connected Wi-Fi access point; the App never reads, stores, or transmits actual geographic location data.
 
 ### Sharing
 

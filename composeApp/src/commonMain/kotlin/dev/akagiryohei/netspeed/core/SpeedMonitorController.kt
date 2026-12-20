@@ -26,6 +26,8 @@ data class SpeedUiState(
     val dataSaverActive: Boolean = false,
     /** Last ~30 download samples (Mbps), oldest first, for the sparkline. */
     val history: List<Double> = emptyList(),
+    val signalStrengthDbm: Int? = null,
+    val slowdownCause: SlowdownCause? = null,
 )
 
 /** Default Mbps / ms cut points that drive the traffic-light coloring in the UI. */
@@ -147,8 +149,16 @@ class SpeedMonitorController(
         val networkType = currentNetworkType()
         val dataSaverActive = networkType == NetworkType.CELLULAR && !allowFullSpeedOnCellular
         val profile = if (dataSaverActive) DATA_SAVER_PROFILE else NORMAL_PROFILE
+        val signalStrengthDbm = currentSignalStrengthDbm()
 
-        _uiState.update { it.copy(status = MonitoringStatus.MEASURING_LATENCY, networkType = networkType, dataSaverActive = dataSaverActive) }
+        _uiState.update {
+            it.copy(
+                status = MonitoringStatus.MEASURING_LATENCY,
+                networkType = networkType,
+                dataSaverActive = dataSaverActive,
+                signalStrengthDbm = signalStrengthDbm,
+            )
+        }
         val latency = tester.measureLatencyMillis()
 
         _uiState.update { it.copy(status = MonitoringStatus.MEASURING_DOWNLOAD) }
@@ -167,14 +177,26 @@ class SpeedMonitorController(
             } else {
                 current.history
             }
+            val rating = rateSpeed(resolvedDownload, resolvedLatency, goodMbps, fairMbps, goodLatencyMs, fairLatencyMs)
             current.copy(
                 downloadMbps = resolvedDownload,
                 uploadMbps = upload ?: current.uploadMbps,
                 latencyMs = resolvedLatency,
-                rating = rateSpeed(resolvedDownload, resolvedLatency, goodMbps, fairMbps, goodLatencyMs, fairLatencyMs),
+                rating = rating,
                 samplesCollected = current.samplesCollected + 1,
                 status = if (consecutiveFailures > 0) MonitoringStatus.OFFLINE_RETRYING else MonitoringStatus.WAITING,
                 history = history,
+                slowdownCause = diagnoseSlowdown(
+                    rating = rating,
+                    networkType = networkType,
+                    signalStrengthDbm = signalStrengthDbm,
+                    latencyMs = resolvedLatency,
+                    downloadMbps = resolvedDownload,
+                    goodLatencyMs = goodLatencyMs,
+                    fairLatencyMs = fairLatencyMs,
+                    fairMbps = fairMbps,
+                    recentHistory = history,
+                ),
             )
         }
 
